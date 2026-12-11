@@ -1,0 +1,8 @@
+#ifndef DIM_H
+#define DIM_H
+#include <stddef.h>
+typedef struct Disk Disk;
+Disk *dim_open(const char *path);                         /* .dim (DIFC) or raw 2HD image */
+unsigned char *dim_read(Disk *d, const char *name, size_t *size); /* malloc'd, case-insensitive root file */
+void dim_close(Disk *d);
+#endif

@@ -1,0 +1,20 @@
+# PSP build (pspdev toolchain: psp-gcc + psp-config in PATH). Produces EBOOT.PBP. Not built by the author.
+TARGET = bosconian
+OBJS = src/dim.o src/title.o src/score.o src/world.o src/game.o src/player.o src/base.o src/enemy.o src/perf.o src/settings.o src/opm.o src/psp/opm_vfpu.o src/music.o src/audio.o src/soundtest.o src/psp/title_ge.o src/psp/menu.o src/psp/main.o
+CFLAGS = -O2 -G0 -Wall -Isrc -DOPM_VFPU
+LIBS = -lintrafont -lpspgum -lpspgu -lpsppower -lpspaudio -lm
+EXTRA_TARGETS = EBOOT.PBP $(TARGET).prx
+PSP_EBOOT_TITLE = Bosconian
+PSPSDK = $(shell psp-config --pspsdk-path)
+include $(PSPSDK)/lib/build.mak
+
+# Second link of the same objects (compiled once): a PSPLINK-loadable PRX. EBOOT.PBP comes from the plain ELF above.
+# The unstripped $(TARGET)_prx.elf is kept for symbols (psplink / gdb).
+$(TARGET)_prx.elf: $(OBJS) $(PSPSDK)/lib/prxexports.o
+	$(CC) $(CFLAGS) $(addprefix -L,$(LIBDIR)) -specs=$(PSPSDK)/lib/prxspecs -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128 $^ $(LIBS) -o $@
+	$(FIXUP) $@
+$(TARGET).prx: $(TARGET)_prx.elf
+	psp-prxgen $< $@
+clean-prx:
+	-rm -f $(TARGET)_prx.elf $(TARGET).prx
+clean: clean-prx

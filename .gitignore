@@ -1,0 +1,15 @@
+data/orig_x68k/
+assets/
+disasm/
+__pycache__/
+*.o
+*.dim
+*.exe
+bosconian
+*.elf
+*.prx
+EBOOT.PBP
+PARAM.SFO
+perf.log
+bosconian_x68k_*/
+
