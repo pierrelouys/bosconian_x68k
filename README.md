@@ -1,4 +1,4 @@
-# bosconian_x68k
+# Bosconian X68k
 
 A faithful engine for the 1988 X68000 version of Bosconian (Dempa Shimbunsha). It contains no game data: you supply your own disk image of the game and the engine reads everything from it.
 
