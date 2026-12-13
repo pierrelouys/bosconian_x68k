@@ -3,7 +3,7 @@
    + BG1 (64x64 map, scroll 0,256) + BG0 (same map, scroll 0,0), 8x8 4bpp tiles, tile pixel 0 = transparent.
    Text records come from BOSC.X exactly as routine 0x6DEA parses them (x, y, palette, chars; 1=next, 0=end).
    This file holds the state and the logic only; drawing is done by each port (src/sdl/title_sw.c, src/psp/title_ge.c).
-   Formats and routine addresses: see README.md. Coverage of the original is tracked with port tags (tools/port_coverage.py).
+   Formats and routine addresses: see docs/original-formats.md and docs/engine-notes.md. Coverage of the original is tracked with port tags (tools/port_coverage.py).
 
    @port asset:BOSCOLG.DAT full
    @port asset:BOSCOLS.DAT full

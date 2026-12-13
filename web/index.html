@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bosconian (X68000 engine)</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#ddd;font:15px system-ui,sans-serif;overscroll-behavior:none;touch-action:none}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #stage{position:relative;width:100%;flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+  canvas{display:none;flex:none;background:#000;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+  #setup{max-width:36em;max-height:100%;overflow:auto;padding:16px;text-align:center}
+  #setup h2{margin:.2em 0 .5em}
+  #setup p{margin:.5em 0;line-height:1.4}
+  #setup code{background:#222;padding:0 .3em;border-radius:3px}
+  #setup button,#setup label.btn{display:inline-block;font:inherit;padding:.7em 1.2em;margin:.3em;border:1px solid #888;border-radius:6px;background:#222;color:#eee;cursor:pointer}
+  #setup button:disabled{opacity:.4;cursor:default}
+  #setup input{display:none}
+  #msg{min-height:1.4em;margin:.6em 0;color:#9c9}
+  #msg.warn{color:#e8b86a} #msg.err{color:#e88}
+  #drop{border:2px dashed #555;border-radius:8px;padding:.6em;margin:.6em 0;color:#999}
+  #drop.over{border-color:#9c9;color:#ddd}
+  details{text-align:left;margin-top:.8em}
+  summary{cursor:pointer;color:#999}
+  #log{height:12em;overflow:auto;text-align:left;font:11px/1.35 monospace;white-space:pre-wrap;word-break:break-all;background:#000;color:#ccc;border:1px solid #555;margin:.5em 0;padding:.4em;user-select:text;-webkit-user-select:text}
+  #bar{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));flex-direction:column;gap:6px;z-index:10}
+  #bar button{width:44px;height:44px;padding:0;font:22px/1 system-ui,sans-serif;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #bar button:hover,#bar button:active{background:rgba(255,255,255,.3)}
+  #pad{display:none;position:absolute;inset:0;pointer-events:none}
+  #pad .k{position:absolute;pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:50%;
+          background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;display:flex;align-items:center;
+          justify-content:center;font:bold 18px system-ui;width:52px;height:52px}
+  #pad .k.on{background:rgba(255,255,255,.5)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="setup">
+    <img src="logo.png" width="144" height="59" alt="Bosconian" style="image-rendering:pixelated"><h2>X68000 engine</h2>
+    <p id="intro">This page is a game engine, not the game. It needs your own copy of the disk image of the X68000 version: <b>Bosconian</b>,
+       Dempa Shimbunsha 1988, the <code>.dim</code> file tagged <b>[a3]</b> (1,261,824 bytes, CRC-32 <code>ECE528AC</code>).
+       A <code>.zip</code> that holds it works too. The image is kept in this browser only (IndexedDB); nothing is uploaded.</p>
+    <label class="btn">Choose disk image<input id="pick" type="file"></label>
+    <div id="drop">or drop the file here</div>
+    <div id="msg">Loading...</div>
+    <button id="start" disabled>Start</button>
+    <button id="forget" style="display:none">Forget stored image</button>
+    <p id="help" style="color:#999;font-size:13px">Arrows or keypad = move &middot; Space, Z, X, F1-F3 = fire &middot; Esc or P = pause &middot; Alt+Enter = full screen.
+       The title is silent until a button is pressed, as in the original.</p>
+    <details><summary>Log</summary>
+      <pre id="log"></pre>
+      <button id="logcopy" type="button">Copy log</button>
+    </details>
+  </div>
+  <canvas id="canvas" width="256" height="208"></canvas>
+  <div id="pad"></div>
+</div>
+<div id="bar"><button id="fs" title="Full screen" aria-label="Full screen">&#x26F6;</button><button id="padtoggle" title="Touch pad" aria-label="Touch pad">&#x1F3AE;</button></div>
+<script src="bosconian.js?v=__BUILD__"></script>
+</body>
+</html>

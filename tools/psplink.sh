@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bash tools/psplink.sh [--build-only | --no-build]
 # --no-build: skip the build and run the newest bosconian_x68k_psplink_* folder already staged.
-# Runs `build.sh all`, then pushes bosconian_x68k_psplink_YYYYMMDD to PSPLINK over USB:
+# Runs `build.sh psp`, then pushes bosconian_x68k_psplink_YYYYMMDD to PSPLINK over USB:
 #   - WSL2: attaches the PSP (054c:01c9) through usbipd-win (helper: tools/psplink/attach-psp-wsl.ps1, one UAC prompt the first time)
 #   - USB node access is checked; usbhostfs_pc runs without sudo if the node is accessible, else with sudo
 #     (one-time alternative: tools/psplink/install-udev-rule.sh)
@@ -31,9 +31,9 @@ if [[ "${1:-}" == "--no-build" ]]; then
   OUT=""; for d in "$ROOT"/bosconian_x68k_psplink_*; do [[ -d "$d" ]] && OUT="$d"; done    # date-named: the last one is the newest
   [[ -n "$OUT" ]] || die "nothing staged yet: run once without --no-build"
 else
-  say "build all"
+  say "build psp"
   D="$(date +%Y%m%d)"; OUT="$ROOT/bosconian_x68k_psplink_$D"
-  if ! bash "$ROOT/build.sh" all; then warn "build.sh reported a failed target"; fi     # the Windows build may fail on a plain Linux box; the PSP outputs are what matters here
+  if ! bash "$ROOT/build.sh" psp; then warn "build.sh psp failed"; fi
 fi
 [[ -s "$OUT/bosconian.prx" ]] || die "PSPLINK build is missing: $OUT/bosconian.prx"
 [[ -s "$OUT/data/Bosconian.dim" ]] || die "disk image missing in $OUT/data"

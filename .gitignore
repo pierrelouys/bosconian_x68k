@@ -13,3 +13,5 @@ PARAM.SFO
 perf.log
 bosconian_x68k_*/
 
+bosconian_web/
+build/

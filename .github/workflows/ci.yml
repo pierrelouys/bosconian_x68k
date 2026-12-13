@@ -1,0 +1,28 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  web-build:
+    # The authoring sessions never compile the C (docs/WORKLOG.md): a compile error in the web target shows up here first. Same command as the
+    # Pages workflow, without the deploy.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the WebAssembly toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld wasi-libc
+          sudo apt-get install -y --no-install-recommends "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
+      - run: bash build.sh web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bosconian_web
+          path: bosconian_web
+
+  python-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m compileall -q tools

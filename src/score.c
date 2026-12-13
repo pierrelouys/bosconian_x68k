@@ -10,19 +10,32 @@ static int lock = 1, hiflag;
    next to the executable (SDL: working directory, PSP: the EBOOT folder). Read at start, written when the hi-score changed. */
 #define HI_FILE "hiscore.dat"
 static int dirty, flush_wait;
+#ifdef BOS_WEB                                   /* browser: the page keeps the 7 bytes in localStorage (src/web/main.c, web/bosconian.js) */
+int web_hi_load(unsigned char *b7);              /* 1 = found */
+void web_hi_save(const unsigned char *b7);
+#endif
 static void hi_load(void) {
-    unsigned char b[7]; FILE *f = fopen(HI_FILE, "rb");
+    unsigned char b[7];
+#ifdef BOS_WEB
+    int ok = web_hi_load(b);
+#else
+    FILE *f = fopen(HI_FILE, "rb");
     if (!f) return;
     int ok = fread(b, 1, 7, f) == 7;
     fclose(f);
+#endif
     for (int i = 0; ok && i < 7; i++) if (b[i] > 9) ok = 0;
     if (ok) for (int i = 0; i < 7; i++) hi[i] = b[i];
 }
 void score_save(void) {
     if (!dirty) return;
     unsigned char b[7]; for (int i = 0; i < 7; i++) b[i] = (unsigned char)hi[i];
+#ifdef BOS_WEB
+    web_hi_save(b);
+#else
     FILE *f = fopen(HI_FILE, "wb");
     if (f) { fwrite(b, 1, 7, f); fclose(f); }
+#endif
     dirty = 0;
 }
 void score_tick(void) { if (dirty && ++flush_wait >= 256) { flush_wait = 0; score_save(); } }   /* never a file write per kill */

@@ -23,7 +23,13 @@ Disk *dim_open(const char *path) {
     unsigned char *d = (unsigned char *)malloc(n);
     if (!d || fread(d, 1, n, f) != (size_t)n) { fclose(f); free(d); return NULL; }
     fclose(f);
+    return dim_open_mem(d, (size_t)n);
+}
+
+/* The image already in memory (the browser build gets it from JavaScript). Takes ownership of the malloc'd buffer d, also on failure. */
+Disk *dim_open_mem(unsigned char *d, size_t n) {
     Disk *k = (Disk *)calloc(1, sizeof *k);
+    if (!k) { free(d); return NULL; }
     if (n >= 256 && memcmp(d + 0xAB, "DIFC HEADER", 11) == 0) {
         static const int bps[] = {1024, 512, 512, 1024, 0, 0, 0, 0, 0, 512};
         static const int spt[] = {8, 9, 15, 9, 0, 0, 0, 0, 0, 18};

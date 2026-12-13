@@ -25,7 +25,7 @@ typedef struct {
 } GameHooks;
 extern GameHooks game_hooks;
 
-/* GAME_TICK_READY: the frame tick 0x9AC8 exists but still lacks the enemies/objects (see README); 0 = end the game right after the round start. */
+/* GAME_TICK_READY: 1 = the frame tick 0x9AC8 is complete (all routines it calls are ported); 0 = end the game right after the round start (the old stand-in mode). */
 #define GAME_TICK_READY 1
 void game_begin(unsigned level, int original);   /* 0x96BC: after the title/intro, lives 3, first round */
 int  game_frame(unsigned hit);                   /* one video frame of 0x96E6..0x9858; returns 1 when the game is over and the title loop resumes (0x96B0) */

@@ -5,6 +5,7 @@ CFLAGS = -O2 -G0 -Wall -Isrc -DOPM_VFPU
 LIBS = -lintrafont -lpspgum -lpspgu -lpsppower -lpspaudio -lm
 EXTRA_TARGETS = EBOOT.PBP $(TARGET).prx
 PSP_EBOOT_TITLE = Bosconian
+PSP_EBOOT_ICON = res/ICON0.PNG
 PSPSDK = $(shell psp-config --pspsdk-path)
 include $(PSPSDK)/lib/build.mak
 

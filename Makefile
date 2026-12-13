@@ -9,10 +9,12 @@ MINGW   ?= /mnt/c/msys64/mingw64
 WINROOT ?= C:/msys64/mingw64
 ifeq ($(OS),Windows_NT)
 CC      = gcc
+WINDRES = windres
 SDLINC  = $(shell sdl2-config --cflags)
 DLLDIR  = $(shell dirname $$(which gcc))
 else
 CC      = $(MINGW)/bin/gcc.exe
+WINDRES = $(MINGW)/bin/windres.exe
 SDLINC  = -I$(WINROOT)/include/SDL2
 DLLDIR  = $(MINGW)/bin
 endif
@@ -20,11 +22,16 @@ CFLAGS  += -O2 -Wall -Isrc $(SDLINC)
 LDLIBS  += -lmingw32 -lSDL2main -lSDL2 -mwindows -static-libgcc
 SRC = src/dim.c src/title.c src/score.c src/world.c src/game.c src/player.c src/base.c src/enemy.c src/perf.c src/settings.c src/opm.c src/music.c src/audio.c src/soundtest.c src/sdl/title_sw.c src/sdl/main.c
 
-bosconian.exe: $(SRC) src/dim.h src/title.h src/score.h src/world.h src/game.h src/player.h src/base.h src/enemy.h src/perf.h src/settings.h src/opm.h src/music.h src/audio.h src/soundtest.h src/sdl/title_sw.h
-	$(CC) $(CFLAGS) -o $@ $(SRC) $(LDLIBS)
+.DEFAULT_GOAL := bosconian.exe
+
+res/bosconian_res.o: res/bosconian.rc res/bosconian.ico
+	$(WINDRES) -O coff -i res/bosconian.rc -o $@
+
+bosconian.exe: res/bosconian_res.o $(SRC) src/dim.h src/title.h src/score.h src/world.h src/game.h src/player.h src/base.h src/enemy.h src/perf.h src/settings.h src/opm.h src/music.h src/audio.h src/soundtest.h src/sdl/title_sw.h
+	$(CC) $(CFLAGS) -o $@ $(SRC) res/bosconian_res.o $(LDLIBS)
 	cp -f $(DLLDIR)/SDL2.dll .
 coverage:
 	python3 tools/port_coverage.py
 .PHONY: coverage clean
 clean:
-	rm -f bosconian.exe SDL2.dll
+	rm -f bosconian.exe SDL2.dll res/bosconian_res.o
