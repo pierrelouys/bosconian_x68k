@@ -6,7 +6,7 @@
   var W = 256, H = 208;                                   /* picture size, bos_fb() */
   var TI_UP = 1, TI_DOWN = 2, TI_LEFT = 4, TI_RIGHT = 8, TI_PAUSE = 0x10, TI_FIRE = 0x60, TI_EGG = 0x80;   /* src/title.h */
   var AUDIO_RATE = 44100, AUDIO_BUF = 2048, MIX_BLOCK = 1024;
-  /* The disk images the engine was written against (docs/disk-image.md). Anything else that parses as a disk is tried anyway. */
+  /* The disk images the engine was written against (see README). Anything else that parses as a disk is tried anyway. */
   var KNOWN = [
     { name: 'Bosconian (Dempa, 1988) [a3]', size: 1261824, crc: 0xECE528AC },
     { name: 'Bosconian (Dempa, 1988) [a3], raw 2HD image of the same disk', size: 1261568, crc: 0x7F0A8638 }
@@ -104,7 +104,7 @@
     var id = identify(bytes);
     dim = bytes;
     if (id.known) msg('Recognised: ' + id.known.name + ' (' + source + ').');
-    else msg('Not the image the engine was written against (' + bytes.length + ' bytes, CRC-32 ' + hex8(id.crc) + '). It is tried anyway; expect missing files or wrong sound. See docs/disk-image.md.', 'warn');
+    else msg('Not the image the engine was written against (' + bytes.length + ' bytes, CRC-32 ' + hex8(id.crc) + '). It is tried anyway; expect missing files or wrong sound. See the README.', 'warn');
     L('disk image: ' + bytes.length + ' bytes, CRC-32 ' + hex8(id.crc) + (id.known ? ' = ' + id.known.name : ' (unknown)'));
     $('start').disabled = false;
     $('intro').style.display = 'none';
@@ -351,6 +351,15 @@
     }).catch(function (e) { starting = false; $('start').disabled = false; msg(String(e && e.message || e), 'err'); L('start failed: ' + (e && e.stack || e)); });
   };
 
+  /* data/ listing (python -m http.server and most dev servers print one): the first link ending in .dim; else data/Bosconian.dim. Rejects when neither exists. */
+  function findLocal() {
+    var opt = { cache: 'no-store' };
+    return fetch('data/', opt).then(function (r) { return r.ok ? r.text() : ''; }, function () { return ''; }).then(function (html) {
+      var m = /href="([^"?#]+\.dim)"/i.exec(html), url = m ? 'data/' + decodeURIComponent(m[1]).split('/').pop() : 'data/Bosconian.dim';
+      return fetch(url, opt).then(function (r) { if (!r.ok) throw 0; return r; });
+    });
+  }
+
   /* ------------------------------------------------------------ boot */
   var ready = loadWasm();
   ready.catch(function (e) { msg('Cannot load the engine: ' + (e && e.message || e), 'err'); L('wasm load failed: ' + (e && e.stack || e)); });
@@ -360,9 +369,8 @@
       $('forget').style.display = '';
       if (setDim(u, 'stored in this browser', false)) return;
     }
-    return fetch('data/Bosconian.dim', { cache: 'no-store' }).then(function (r) {          /* the staged folder of build.sh has the image next to the page */
-      if (!r.ok) throw 0;
-      return r.arrayBuffer();
-    }).then(function (b) { setDim(new Uint8Array(b), 'data/Bosconian.dim next to this page', false); }, function () { msg('Choose the disk image to begin.'); });
+    return findLocal().then(function (r) {                                       /* a staged folder (build.sh) has the image in data/ next to the page, under any name */
+      return r.arrayBuffer().then(function (buf) { setDim(new Uint8Array(buf), r.url.split('/').pop() + ' next to this page', false); });
+    }).catch(function () { msg('Choose the disk image to begin.'); });
   });
 })();

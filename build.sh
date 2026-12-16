@@ -7,11 +7,11 @@
 #   web    browser (WebAssembly, any static web server)              -> bosconian_web/  (what GitHub Pages publishes) and bosconian_x68k_web_YYYYMMDD
 #   clean  remove build output
 #
-# Staged run-ready folders at the repo root (date = build day), each with data/Bosconian.dim already inside (see docs/disk-image.md for which image):
-#   bosconian_x68k_win_YYYYMMDD      bosconian.exe, SDL2.dll, data/Bosconian.dim
-#   bosconian_x68k_psp_YYYYMMDD      EBOOT.PBP, data/Bosconian.dim          (copy to ms0:/PSP/GAME/)
-#   bosconian_x68k_psplink_YYYYMMDD  bosconian.prx, bosconian.elf (unstripped), data/Bosconian.dim   (host0:/ for tools/psplink.sh)
-#   bosconian_x68k_web_YYYYMMDD      index.html, bosconian.js, bosconian.wasm, data/Bosconian.dim   (python3 -m http.server in it: the page finds the image by itself)
+# Staged run-ready folders at the repo root (date = build day), each with the disk image (the first data/*.dim, any name) already inside (see README.md):
+#   bosconian_x68k_win_YYYYMMDD      bosconian.exe, SDL2.dll, data/<image>.dim
+#   bosconian_x68k_psp_YYYYMMDD      EBOOT.PBP, data/<image>.dim          (copy to ms0:/PSP/GAME/)
+#   bosconian_x68k_psplink_YYYYMMDD  bosconian.prx, bosconian.elf (unstripped), data/<image>.dim   (host0:/ for tools/psplink.sh)
+#   bosconian_x68k_web_YYYYMMDD      index.html, bosconian.js, bosconian.wasm, data/<image>.dim   (python3 -m http.server in it: the page finds the image by itself)
 # bosconian_web/ is the same page WITHOUT the disk image: that is what gets published; every visitor supplies their own image.
 # The PSP objects are compiled once; EBOOT.PBP and the PRX are two links of the same objects.
 #
@@ -24,11 +24,12 @@ ROOT="$(pwd)"
 rc=0
 J=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
 D=$(date +%Y%m%d)
+DIM_SRC="$(ls data/*.[dD][iI][mM] 2>/dev/null | head -n 1)"     # the disk image, whatever it is called
 WHAT="${1:-all}"
 stage() {   # stage <folder-suffix> <files...>
     local dir="bosconian_x68k_$1_$D"; shift
     rm -rf "$dir"; mkdir -p "$dir/data" || return 1
-    cp -f "$@" "$dir/" && cp -f data/Bosconian.dim "$dir/data/" && echo "staged $dir"
+    cp -f "$@" "$dir/" && { [ -z "$DIM_SRC" ] || cp -f "$DIM_SRC" "$dir/data/"; } && echo "staged $dir"
 }
 
 # ---------------------------------------------------------------------------------------------------------------- web
@@ -168,9 +169,9 @@ build_web() {
     cp -f web/favicon.ico web/favicon-32.png web/apple-touch-icon.png web/logo.png "$O/" || return 1
     sed "s/__BUILD__/$stamp/g" web/index.html > "$O/index.html" && sed "s/__BUILD__/$stamp/g" web/bosconian.js > "$O/bosconian.js" || return 1
     echo "Web: $O (any static web server, e.g. GitHub Pages; the page asks for the disk image once)"
-    if [ -f data/Bosconian.dim ]; then
+    if [ -n "$DIM_SRC" ]; then
         local dir="bosconian_x68k_web_$D"
-        rm -rf "$dir"; mkdir -p "$dir/data" && cp -f "$O/index.html" "$O/bosconian.js" "$O/bosconian.wasm" "$O/favicon.ico" "$O/favicon-32.png" "$O/apple-touch-icon.png" "$O/logo.png" "$dir/" && cp -f data/Bosconian.dim "$dir/data/" && echo "staged $dir"
+        rm -rf "$dir"; mkdir -p "$dir/data" && cp -f "$O/index.html" "$O/bosconian.js" "$O/bosconian.wasm" "$O/favicon.ico" "$O/favicon-32.png" "$O/apple-touch-icon.png" "$O/logo.png" "$dir/" && cp -f "$DIM_SRC" "$dir/data/" && echo "staged $dir"
     fi
 }
 

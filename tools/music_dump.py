@@ -6,7 +6,7 @@ routine, so the two can be compared on the register-write log.
     python3 tools/music_dump.py --all               one summary line per song (sanity check over all songs)
     python3 tools/music_dump.py --effect N [TICKS]  effect 1..15 from efect.DAT on tracks 6/7
 
-Timing is in timer ticks (music: timer B, effects: timer A); see docs/sound.md for the driver map.
+Timing is in timer ticks (music: timer B, effects: timer A); the driver is ported in src/music.c.
 """
 import os, struct, sys
 

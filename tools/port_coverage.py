@@ -61,7 +61,7 @@ DOS = {0x00: "EXIT", 0x09: "PRINT", 0x20: "SUPER", 0x25: "INTVCS", 0x35: "INTVCG
 TARGETS = [
     dict(name="BOSC.X", path=os.path.join(D, "BOSC.X"), kind="hu",
          desc="game executable (Human68k HU, relocatable)",
-         seeds=[0xCF58]),            # file loader (docs/original-formats.md load map); nothing in the code calls it directly
+         seeds=[0xCF58]),            # file loader (BOSC.X loader); nothing in the code calls it directly
     dict(name="BOSMUS.R", path=os.path.join(D, "orig", "BOSMUS.R"), kind="raw",
          desc="resident music/sound driver (TRAP #0 API, YM2151 + MSM6258)",
          word_tables=[(0x1E, 4),      # jsr $1e(pc,d0.w): command table of 4 word offsets relative to 0x1E
@@ -69,7 +69,7 @@ TARGETS = [
         seeds=[0x3B0, 0xBCC,         # interrupt vectors (YM2151 timer, DMA end), installed with lea
                0x536, 0x54C, 0x562]),  # modulator waveforms, called through a pointer
 ]
-ASSETS = [  # (file, what it is) - from the loader at BOSC.X 0xCF4A and docs/original-formats.md asset table
+ASSETS = [  # (file, what it is) - from the loader at BOSC.X 0xCF4A and BOSC.X loader
     ("BOSCOLG.DAT", "graphic palette"), ("BOSCOLS.DAT", "sprite/BG palette"), ("PALETST.DAT", "palette animation"),
     ("RDATA.DAT", "path table (x,y pairs)"), ("LOGO.GRD", "title logo"), ("XLOGO.GRD", "title logo, dark variant"),
     ("DRIVE.GRD", "intro battleship (4bpp)"), ("PLANET.GRD", "planet 48x48"), ("CHRGRP.DAT", "8bpp tiles: stations, asteroids"),
@@ -78,7 +78,7 @@ ASSETS = [  # (file, what it is) - from the loader at BOSC.X 0xCF4A and docs/ori
     ("ADPCM.DAT", "ADPCM sample bank"), ("pcmef.dat", "ADPCM sound-effect bank"),
 ]
 
-# routine names known from the analysis notes in docs/ (everything else is shown by address only)
+# routine names known from the analysis notes (everything else is shown by address only)
 NAMES = {"BOSC.X": {0x04BE: "vblank interrupt handler", 0x6DEA: "text record writer (BG page 1)", 0xA0A0: "attract / title state machine",
                     0xA298: "start screen painter", 0xC708: "wait for vblank", 0xCF58: "asset file loader"}}
 

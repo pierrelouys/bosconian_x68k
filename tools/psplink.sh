@@ -5,7 +5,7 @@
 #   - WSL2: attaches the PSP (054c:01c9) through usbipd-win (helper: tools/psplink/attach-psp-wsl.ps1, one UAC prompt the first time)
 #   - USB node access is checked; usbhostfs_pc runs without sudo if the node is accessible, else with sudo
 #     (one-time alternative: tools/psplink/install-udev-rule.sh)
-#   - the folder is exported as host0:/ (cwd of the game, so data/Bosconian.dim, hiscore.dat and perf.log live there), the PRX is started,
+#   - the folder is exported as host0:/ (cwd of the game, so data/*.dim, hiscore.dat and perf.log live there), the PRX is started,
 #     and an interactive pspsh stays open (type `reset` to restart PSPLINK, Ctrl-D or Ctrl-C to quit and stop usbhostfs_pc)
 # Overrides: PSPDEV=/path  PSPLINK_PORT=10000  USBHOSTFS_SUDO=auto|0|1
 set -euo pipefail
@@ -36,7 +36,7 @@ else
   if ! bash "$ROOT/build.sh" psp; then warn "build.sh psp failed"; fi
 fi
 [[ -s "$OUT/bosconian.prx" ]] || die "PSPLINK build is missing: $OUT/bosconian.prx"
-[[ -s "$OUT/data/Bosconian.dim" ]] || die "disk image missing in $OUT/data"
+compgen -G "$OUT/data/*.[dD][iI][mM]" >/dev/null || die "disk image missing in $OUT/data"
 [[ "${1:-}" == "--build-only" ]] && { say "staged $OUT"; exit 0; }
 
 USBHOSTFS="$(command -v usbhostfs_pc || true)"; PSPSH="$(command -v pspsh || true)"

@@ -1,5 +1,6 @@
 /* SDL2 front-end: opens the .dim, shows the start screen, plays sound. Keyboard as in the original (see the input block in main): keypad steers, Space/F1/F2/F3 fire, Esc pauses, window close quits.
    The temporary sound test is replaced by the original's MUSIC TEST MODE (last menu entry).
+   bosconian.exe [game.dim]  (default: the first .dim in data/)
    bosconian.exe --trace SONG [TICKS] [game.dim] prints the driver's register writes without opening a window, for
    comparison with: python3 tools/music_dump.py SONG TICKS   (compare with diff --strip-trailing-cr)
    @port BOSC.X:C708 full  wait for vblank: the loop's fixed-rate frame tick
@@ -39,7 +40,7 @@ static void audio_cb(void *user, Uint8 *stream, int bytes) {
 }
 
 static int trace(int song, unsigned ticks, const char *path) {
-    Disk *disk = dim_open(path);
+    Disk *disk = path ? dim_open(path) : dim_open_dir("data");
     if (!disk || audio_init(disk) != 0) return 1;
     music_trace = stdout;
     if (music_trap0((uint16_t)(0x0100 | (song & 0xFF))) != 0) return 1;
@@ -53,12 +54,11 @@ int main(int argc, char **argv) {
 #ifdef _WIN32
         if (AttachConsole(ATTACH_PARENT_PROCESS)) { freopen("CONOUT$", "w", stdout); freopen("CONOUT$", "w", stderr); }   /* -mwindows build: no console window of its own */
 #endif
-        return trace(atoi(argv[2]), argc > 3 ? (unsigned)atoi(argv[3]) : 200, argc > 4 ? argv[4] : "data/Bosconian.dim");
+        return trace(atoi(argv[2]), argc > 3 ? (unsigned)atoi(argv[3]) : 200, argc > 4 ? argv[4] : NULL);
     }
     settings_load();
-    const char *path = argc > 1 ? argv[1] : "data/Bosconian.dim";
-    Disk *disk = dim_open(path);
-    if (!disk) { fprintf(stderr, "usage: %s [game.dim]\n", argv[0]); return 1; }
+    Disk *disk = argc > 1 ? dim_open(argv[1]) : dim_open_dir("data");     /* no argument: the first .dim in data/, whatever its name */
+    if (!disk) { fprintf(stderr, "usage: %s [game.dim]   (without an argument: the first .dim in data/)\n", argv[0]); return 1; }
     if (title_init(disk) != 0 || audio_init(disk) != 0) return 1;
     SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");   /* no Windows bitmap stretching: 3x stays 3x */
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }

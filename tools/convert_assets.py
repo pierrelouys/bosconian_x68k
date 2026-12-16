@@ -3,7 +3,7 @@
 Usage: python3 -I tools/convert_assets.py [SOURCE]     (run from the project root)
   SOURCE = your own disk image (.dim / .xdf) -> extracted to data/orig_x68k first,
            or a directory of already-extracted files (default: data/orig_x68k).
-Formats are documented in docs/ASSET_FORMATS.md."""
+Formats: see the loaders in src/title.c and src/audio.c."""
 import sys, os, json, wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

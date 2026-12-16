@@ -62,7 +62,7 @@ int main(int argc, char **argv) {
     int th = sceKernelCreateThread("cb", cb_thread, 0x11, 0xFA0, 0, 0);
     if (th >= 0) sceKernelStartThread(th, 0, 0);
 
-    Disk *disk = dim_open("data/Bosconian.dim");
+    Disk *disk = dim_open_dir("data");
     if (!disk || title_init(disk) != 0 || audio_init(disk) != 0) return 1;
     title_ge_init();
     menu_init();
@@ -87,7 +87,6 @@ int main(int argc, char **argv) {
 
     settings_load();
     int psplink = argc > 0 && argv && !strncmp(argv[0], "host", 4);
-    if (psplink) settings.debug = settings.perf = 1;   /* PSPLINK run (host0:/): perf + debug logging on by default */
     audio_set_volume(settings.music_vol, settings.sfx_vol);
     title_ge_scale_set(settings.scale_mode);
     sceCtrlSetSamplingCycle(0);

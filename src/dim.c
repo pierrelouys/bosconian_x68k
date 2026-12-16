@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#ifndef BOS_WEB
+#include <dirent.h>
+#endif
 
 struct Disk { unsigned char *img; size_t len; int bps, spc, nroot, root_off, data_off, csize; unsigned char *fat; };
 
@@ -25,6 +28,28 @@ Disk *dim_open(const char *path) {
     fclose(f);
     return dim_open_mem(d, (size_t)n);
 }
+
+#ifndef BOS_WEB
+/* No fixed file name: every entry of dir whose name ends in ".dim" (any case) is tried, in the order the file system lists them, and the first one
+   that opens as a disk image wins. */
+Disk *dim_open_dir(const char *dir) {
+    DIR *dd = opendir(dir);
+    if (!dd) { fprintf(stderr, "cannot read folder %s\n", dir); return NULL; }
+    struct dirent *e;
+    Disk *k = NULL;
+    while (!k && (e = readdir(dd)) != NULL) {
+        size_t n = strlen(e->d_name);
+        if (n < 5 || tolower((unsigned char)e->d_name[n - 4]) != '.' || tolower((unsigned char)e->d_name[n - 3]) != 'd' ||
+            tolower((unsigned char)e->d_name[n - 2]) != 'i' || tolower((unsigned char)e->d_name[n - 1]) != 'm') continue;
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
+        k = dim_open(path);
+    }
+    closedir(dd);
+    if (!k) fprintf(stderr, "no usable .dim in %s\n", dir);
+    return k;
+}
+#endif
 
 /* The image already in memory (the browser build gets it from JavaScript). Takes ownership of the malloc'd buffer d, also on failure. */
 Disk *dim_open_mem(unsigned char *d, size_t n) {
